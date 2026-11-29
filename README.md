@@ -1,0 +1,30 @@
+# Exp
+
+Local-first personal expense tracker (PWA). Your expenses. Your device. Your control.
+
+All data lives in IndexedDB on the device. There is no backend.
+
+## Develop
+
+```bash
+pnpm install
+pnpm dev          # http://localhost:5173 (service worker is off in dev)
+```
+
+## Check
+
+```bash
+pnpm typecheck && pnpm lint
+pnpm test         # Vitest: dates, money, validation, CSV, backup, DB (fake-indexeddb)
+pnpm exec playwright install chromium   # once
+pnpm e2e          # Playwright on the production build, including offline flows
+```
+
+## Build
+
+```bash
+pnpm build        # outputs dist/ (static files + service worker)
+pnpm preview      # serve dist/ locally to test the PWA
+```
+
+Hosting (Netlify) is configured in a later stage.

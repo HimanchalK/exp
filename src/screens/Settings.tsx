@@ -14,6 +14,7 @@ import { friendlyError } from '../lib/errors';
 import { getTheme, setTheme, type Theme } from '../lib/theme';
 import type { PaymentMethod } from '../lib/types';
 import { dateError } from '../lib/validation/expense';
+import { isStandalone, useInstallPrompt } from '../lib/install';
 
 function Section({ title, children, icon }: { title: string; children: ReactNode; icon?: ReactNode }) {
   const id = `s-${title.replace(/\W+/g, '-').toLowerCase()}`;
@@ -41,6 +42,7 @@ export function Settings({ today }: { today: string }) {
         apps can erase them — back up regularly and keep the file somewhere safe.
       </p>
 
+      <InstallSection />
       <BackupSection />
       <RestoreSection />
       <CsvSection today={today} />
@@ -240,3 +242,23 @@ function CsvSection({ today }: { today: string }) {
   );
 }
 
+
+function InstallSection() {
+  const { available, install } = useInstallPrompt();
+  if (isStandalone()) return null;
+  return (
+    <Section title="Install app">
+      {available ? (
+        <>
+          <p className="text-sm text-muted">Install Exp on your home screen. It opens like an app and works without a connection.</p>
+          <Button variant="primary" onClick={install}>Install Exp</Button>
+        </>
+      ) : (
+        <p className="text-sm text-muted">
+          To install, open your browser menu and choose <span className="font-medium text-fg">Add to Home screen</span> or
+          {' '}<span className="font-medium text-fg">Install app</span>. On iPhone, tap Share → Add to Home Screen.
+        </p>
+      )}
+    </Section>
+  );
+}

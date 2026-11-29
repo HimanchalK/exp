@@ -1,6 +1,7 @@
 import { Component, useEffect, type ReactNode } from 'react';
 import { ExpenseSheetsProvider, useSheets } from './components/ExpenseSheets';
 import { AddFab, BottomNav, ConnectionBadge, SideNav } from './components/Nav';
+import { UpdatePrompt } from './components/PwaPrompts';
 import { ToastProvider } from './components/ui';
 import { useRoute } from './lib/route';
 import { watchSystemTheme } from './lib/theme';
@@ -25,6 +26,7 @@ function Shell() {
         {route === '/' ? <Home today={today} /> : route === '/history' ? <History /> : <Settings today={today} />}
       </main>
       <ConnectionBadge />
+      <UpdatePrompt />
       <AddFab onAdd={openAdd} />
       <BottomNav route={route} />
     </div>

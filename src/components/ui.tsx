@@ -25,6 +25,7 @@ export function Button({ variant = 'secondary', className, ...p }: React.ButtonH
 }
 
 /** Bottom sheet on mobile, centered dialog on larger screens. Native <dialog>: focus trap + Esc for free. */
+/** Put `data-autofocus` on the element to focus when the sheet opens. */
 export function Sheet({ open, onClose, title, children, labelledBy }: {
   open: boolean; onClose: () => void; title: string; children: ReactNode; labelledBy?: string;
 }) {
@@ -32,7 +33,10 @@ export function Sheet({ open, onClose, title, children, labelledBy }: {
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (open && !d.open) d.showModal();
+    if (open && !d.open) {
+      d.showModal();
+      d.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+    }
     if (!open && d.open) d.close();
   }, [open]);
   const id = labelledBy ?? `sheet-${title.replace(/\s+/g, '-').toLowerCase()}`;

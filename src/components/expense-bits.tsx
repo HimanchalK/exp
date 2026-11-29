@@ -6,7 +6,7 @@ import { dateError } from '../lib/validation/expense';
 import { cx, FieldError, inputCls } from './ui';
 
 export const METHOD = {
-  online: { label: 'Online', hint: 'Digital · QR, wallet, card', Icon: SmartphoneIcon },
+  online: { label: 'Online', hint: 'QR · wallet · card', Icon: SmartphoneIcon },
   offline: { label: 'Offline', hint: 'Cash · in person', Icon: BanknoteIcon },
 } as const;
 

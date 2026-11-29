@@ -61,7 +61,7 @@ export function ExpenseForm({ existing, today, onDone }: { existing?: Expense; t
           <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-lg text-muted">Rs.</span>
           <input
             id="f-amount"
-            autoFocus
+            data-autofocus
             inputMode="decimal"
             enterKeyHint="next"
             autoComplete="off"

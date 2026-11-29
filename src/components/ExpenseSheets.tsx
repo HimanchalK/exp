@@ -96,7 +96,7 @@ export function ExpenseSheetsProvider({ children }: { children: ReactNode }) {
               <span className="font-medium break-words">“{expense.title}”</span> — {formatNPR(expense.amountPaisa)} on {formatBS(expense.date) ?? formatAD(expense.date)} will be permanently deleted.
             </p>
             <div className="grid grid-cols-2 gap-2">
-              <Button onClick={() => setS({ mode: 'view', id: expense.id })} autoFocus>Cancel</Button>
+              <Button onClick={() => setS({ mode: 'view', id: expense.id })} data-autofocus>Cancel</Button>
               <Button variant="danger" onClick={confirmDelete} disabled={deleting}>{deleting ? 'Deleting…' : 'Delete'}</Button>
             </div>
           </div>

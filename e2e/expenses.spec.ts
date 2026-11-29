@@ -1,0 +1,110 @@
+import { expect, test } from '@playwright/test';
+import { addExpense, nav } from './helpers';
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-29T07:30:00Z')); // 13:15 in Kathmandu
+  await page.goto('/');
+});
+
+test('home shows BS and AD dates and empty state', async ({ page }) => {
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mangsir 13, 2083');
+  await expect(page.getByText('November 29, 2026')).toBeVisible();
+  await expect(page.getByText('Nothing recorded today')).toBeVisible();
+  await expect(page.getByText('Nov 17 – Dec 15, 2026')).toBeVisible();
+});
+
+test('add, totals, persist after reload', async ({ page }) => {
+  await addExpense(page, '125.50', 'Lunch', 'Offline');
+  await addExpense(page, '0.10', 'चिया', 'Online');
+  await addExpense(page, '0.20', 'Bus', 'Online');
+  await expect(page.getByTestId('today-total')).toHaveText('Rs. 125.80');
+  await expect(page.getByTestId('today-online')).toHaveText('Rs. 0.30');
+  await expect(page.getByTestId('today-offline')).toHaveText('Rs. 125.50');
+  await expect(page.getByText('3 expenses')).toBeVisible();
+  await page.reload();
+  await expect(page.getByTestId('today-total')).toHaveText('Rs. 125.80');
+  await expect(page.getByTestId('month-total')).toHaveText('Rs. 125.80');
+});
+
+test('validation errors are shown next to fields', async ({ page }) => {
+  await page.getByRole('button', { name: 'Add expense' }).first().click();
+  const d = page.getByRole('dialog', { name: 'Add expense' });
+  await d.getByLabel('Amount').fill('1.234');
+  await d.getByRole('button', { name: 'Save expense' }).click();
+  await expect(d.getByText('Use at most 2 decimal places.')).toBeVisible();
+  await expect(d.getByText('Enter a title.')).toBeVisible();
+  await expect(d.getByLabel('Amount')).toBeFocused();
+});
+
+test('live BS preview follows the date picker; past dates allowed', async ({ page }) => {
+  await page.getByRole('button', { name: 'Add expense' }).first().click();
+  const d = page.getByRole('dialog', { name: 'Add expense' });
+  await expect(d.getByText('Mangsir 13, 2083')).toBeVisible();
+  await d.getByLabel('Date').fill('2026-04-14');
+  await expect(d.getByText('Baisakh 1, 2083')).toBeVisible();
+  await d.getByLabel('Amount').fill('50');
+  await d.getByLabel('Title').fill('New year sweets');
+  await d.getByRole('button', { name: 'Save expense' }).click();
+  await expect(d).toBeHidden();
+  await expect(page.getByText('Nothing recorded today')).toBeVisible(); // not today
+  await nav(page, 'History');
+  await expect(page.getByText('Baisakh 1, 2083')).toBeVisible();
+});
+
+test('view, edit, delete with confirmation', async ({ page }) => {
+  await addExpense(page, '200', 'Taxi');
+  await page.getByRole('button', { name: /Taxi/ }).click();
+  const view = page.getByRole('dialog', { name: 'Expense' });
+  await expect(view.getByText('Rs. 200.00')).toBeVisible();
+  await expect(view.getByText('Mangsir 13, 2083')).toBeVisible();
+  await view.getByRole('button', { name: 'Edit' }).click();
+  const edit = page.getByRole('dialog', { name: 'Edit expense' });
+  await expect(edit.getByLabel('Amount')).toHaveValue('200.00');
+  await edit.getByLabel('Amount').fill('250');
+  await edit.getByLabel('Title').fill('Taxi home');
+  await edit.getByRole('button', { name: 'Clear time' }).click();
+  await edit.getByRole('button', { name: 'Save changes' }).click();
+  await expect(view.getByText('Rs. 250.00')).toBeVisible();
+  await expect(view.getByText('Not set')).toBeVisible();
+  await view.getByRole('button', { name: 'Delete' }).click();
+  const del = page.getByRole('dialog', { name: 'Delete expense?' });
+  await expect(del.getByText('“Taxi home”')).toBeVisible();
+  await del.getByRole('button', { name: 'Cancel' }).click();
+  await view.getByRole('button', { name: 'Delete' }).click();
+  await del.getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByText('Nothing recorded today')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('Nothing recorded today')).toBeVisible();
+});
+
+test('history search (Devanagari, case) and filters', async ({ page }) => {
+  await addExpense(page, '10', 'Momo खाना', 'Offline');
+  await addExpense(page, '20', 'Bus fare', 'Online');
+  await nav(page, 'History');
+  await expect(page).toHaveURL(/\/history$/);
+  const search = page.getByRole('searchbox', { name: 'Search by title' });
+  await search.fill('  MOMO ');
+  await expect(page.getByRole('button', { name: /Momo/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Bus fare/ })).toBeHidden();
+  await search.fill('खाना');
+  await expect(page.getByRole('button', { name: /Momo/ })).toBeVisible();
+  await search.fill('zzz');
+  await expect(page.getByText('No matching expenses')).toBeVisible();
+  await search.fill('');
+  await page.getByRole('button', { name: /Filters/ }).click();
+  await page.getByRole('radiogroup', { name: 'Payment method filter' }).getByRole('radio', { name: 'Online' }).click();
+  await expect(page.getByRole('button', { name: /Momo/ })).toBeHidden();
+  await page.getByLabel(/^From/).fill('2026-11-30');
+  await page.getByLabel(/^To\b/).fill('2026-11-29');
+  await expect(page.getByText('End date can’t be before start date.')).toBeVisible();
+  await page.getByRole('button', { name: 'Reset filters' }).click();
+  await expect(page.getByRole('button', { name: /Momo/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Bus fare/ })).toBeVisible();
+});
+
+test('payment label never reused for connectivity', async ({ page, context }) => {
+  await context.setOffline(true);
+  await page.evaluate(() => dispatchEvent(new Event('offline')));
+  await expect(page.getByRole('status').filter({ hasText: 'No connection' })).toBeVisible();
+  await context.setOffline(false);
+});
