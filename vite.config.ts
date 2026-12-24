@@ -20,8 +20,8 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        theme_color: '#047857',
-        background_color: '#fafaf9',
+        theme_color: '#9ecbf0',
+        background_color: '#fffdfa',
         shortcuts: [{ name: 'Add expense', url: '/?add', icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }] }],
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
@@ -30,7 +30,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
         globIgnores: ['og.png'], // only for link previews
         navigateFallback: '/index.html', // every route (/, /history, /settings) works offline
         cleanupOutdatedCaches: true,

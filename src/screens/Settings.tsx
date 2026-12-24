@@ -30,7 +30,7 @@ export function Settings({ today }: { today: string }) {
   const [theme, setT] = useState<Theme>(getTheme);
   return (
     <div className="space-y-6">
-      <h1 className="pt-2 text-2xl font-semibold">Settings</h1>
+      <h1 className="pt-2 font-serif text-4xl">Settings</h1>
 
       <Section title="Appearance">
         <Segmented label="Theme" value={theme} onChange={(t) => { setT(t); setTheme(t); }}

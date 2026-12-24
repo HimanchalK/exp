@@ -57,7 +57,7 @@ export function History() {
 
   return (
     <div className="space-y-4">
-      <h1 className="pt-2 text-2xl font-semibold">History</h1>
+      <h1 className="pt-2 font-serif text-4xl">History</h1>
 
       <div className="flex gap-2">
         <div className="relative flex-1">
@@ -118,7 +118,7 @@ export function History() {
           {visible.map((m, i) => (
             <section key={m.start} aria-label={m.label} className="space-y-4">
               <details open={i === 0} className="group">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 border-b border-border text-lg font-semibold [&::-webkit-details-marker]:hidden">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 border-b border-border font-serif text-xl [&::-webkit-details-marker]:hidden">
                   <h2>{m.label}</h2>
                   <ChevronDownIcon className="size-4 text-muted transition group-open:rotate-180" aria-hidden />
                   <span className="ml-auto shrink-0 tabular" data-testid="history-month-total">{formatNPR(m.total)}</span>

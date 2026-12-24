@@ -65,7 +65,7 @@ export function ExpenseSheetsProvider({ children }: { children: ReactNode }) {
         {expense ? (
           <div className="space-y-5">
             <div>
-              <p className="text-3xl font-semibold tabular">{formatNPR(expense.amountPaisa)}</p>
+              <p className="font-serif text-4xl">{formatNPR(expense.amountPaisa)}</p>
               <p className="mt-1 text-lg break-words">{expense.title}</p>
             </div>
             <dl className="divide-y divide-border rounded-xl border border-border text-sm">

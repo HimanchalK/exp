@@ -2,55 +2,72 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Type, colors and the sky come from himanchalk.com.np, so the two feel like one place. */
+@font-face { font-family: Geist; font-weight: 100 900; font-display: swap; src: url("./fonts/geist.woff2") format("woff2"); }
+@font-face { font-family: Fraunces; font-weight: 500; font-display: swap; src: url("./fonts/fraunces-500.woff2") format("woff2"); }
+
 @theme {
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", sans-serif;
-  --color-bg: #fafaf9;
-  --color-surface: #ffffff;
-  --color-surface-2: #f5f5f4;
-  --color-border: #e7e5e4;
-  --color-fg: #1c1917;
-  --color-muted: #57534e;
-  --color-accent: #047857;
+  --font-sans: Geist, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", sans-serif;
+  --font-serif: Fraunces, ui-serif, Georgia, "Noto Serif Devanagari", serif;
+  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+  --shadow-hairline: 0 2px 3px -1px #0000001a, 0 1px 0 0 #191c2105, 0 0 0 1px #191c2114;
+  --color-bg: #fffdfa;
+  --color-surface: #fffefc;
+  --color-surface-2: #f7f0e9;
+  --color-border: #e4dfe0;
+  --color-fg: #1a2238;
+  --color-muted: #4a5469;
+  --color-accent: #c2410c;
   --color-accent-fg: #ffffff;
-  --color-danger: #b91c1c;
-  --color-saturday: oklch(0.55 0.21 20);
+  --color-danger: #b3261e;
+  --color-saturday: #d0183a;
   /* Names the calendar in src/nepali expects */
-  --color-primary: var(--color-accent);
-  --color-ring: var(--color-accent);
+  --color-primary: var(--color-saturday);
+  --color-ring: var(--color-fg);
   --color-popover: var(--color-surface);
   --color-popover-foreground: var(--color-fg);
   --color-accent-foreground: var(--color-fg);
-  --color-muted-foreground: #57534e;
+  --color-muted-foreground: #4a5469;
+}
+
+:root {
+  --rock: #8aa8cc; --haze: #cdd3e0; --far: #c3cfe4; --ridge-line: #6c8db6;
+  --shade: #5b7fb052; --snow: #fffaf0; --hill: #ffeedd;
 }
 
 .dark {
-  --color-bg: #0c0a09;
-  --color-surface: #1c1917;
-  --color-surface-2: #292524;
-  --color-border: #3a3533;
-  --color-fg: #fafaf9;
-  --color-muted: #a8a29e;
-  --color-accent: #34d399;
-  --color-accent-fg: #052e1f;
-  --color-danger: #f87171;
-  --color-saturday: oklch(0.74 0.15 18);
-  --color-muted-foreground: #a8a29e;
+  --shadow-hairline: 0 2px 3px -1px #ffffff1a, 0 1px 0 0 #ffffff05, 0 0 0 1px #ffffff14;
+  --color-bg: #0e1428;
+  --color-surface: #141b34;
+  --color-surface-2: #1c2443;
+  --color-border: #2a3256;
+  --color-fg: #eaeefb;
+  --color-muted: #a6aeca;
+  --color-accent: #fb923c;
+  --color-accent-fg: #1a1003;
+  --color-danger: #ff9c94;
+  --color-saturday: #fb8087;
+  --color-muted-foreground: #a6aeca;
+  --rock: #35437a; --haze: #1a2142; --far: #1c2445; --ridge-line: #7687c2;
+  --shade: #0a10255c; --snow: #8c9bd273; --hill: #181e3c;
 }
 
 html { color-scheme: light; -webkit-tap-highlight-color: transparent; }
 html.dark { color-scheme: dark; }
 body { @apply bg-bg text-fg antialiased; overscroll-behavior-y: none; }
+button:active, nav a:active { scale: 0.97; }
+button, nav a { transition: scale 150ms var(--ease-out-quint), background-color 150ms, border-color 150ms; }
 .tabular { font-variant-numeric: tabular-nums; }
 
 :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 
 dialog.sheet {
-  @apply bg-surface text-fg m-0 mt-auto w-full max-w-none max-h-[92dvh] rounded-t-2xl p-0 sm:m-auto sm:max-w-md sm:rounded-2xl;
+  @apply bg-surface text-fg m-0 mt-auto w-full max-w-none max-h-[92dvh] rounded-t-3xl p-0 sm:m-auto sm:max-w-md sm:rounded-2xl;
   padding-bottom: env(safe-area-inset-bottom);
 }
 dialog.sheet::backdrop { background: rgb(0 0 0 / 0.45); }
-dialog.sheet[open] { animation: sheet-in 180ms ease-out; }
-@keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } }
+dialog.sheet[open] { animation: sheet-in 320ms var(--ease-out-quint); }
+@keyframes sheet-in { from { transform: translateY(48px); opacity: 0; } }
 
 /* The calendar uses accent and muted as background tints, not as our green and gray text. */
 .calendar-pop {
@@ -61,6 +78,58 @@ dialog.sheet[open] { animation: sheet-in 180ms ease-out; }
 .calendar-pop * { border-color: var(--color-border); }
 .calendar-pop::backdrop { background: rgb(0 0 0 / 0.3); }
 
+.calendar-pop:popover-open { animation: pop-in 180ms var(--ease-out-quint); }
+@keyframes pop-in { from { transform: scale(0.96); opacity: 0; } }
+
+/* ---------- Sky ---------- */
+/* Registered, so day turns to night as one fade instead of text and paper switching apart. */
+@property --color-bg { syntax: "<color>"; inherits: true; initial-value: #fffdfa; }
+@property --color-surface { syntax: "<color>"; inherits: true; initial-value: #fffefc; }
+@property --color-surface-2 { syntax: "<color>"; inherits: true; initial-value: #f7f0e9; }
+@property --color-border { syntax: "<color>"; inherits: true; initial-value: #e4dfe0; }
+@property --color-fg { syntax: "<color>"; inherits: true; initial-value: #1a2238; }
+@property --color-muted { syntax: "<color>"; inherits: true; initial-value: #4a5469; }
+@property --rock { syntax: "<color>"; inherits: true; initial-value: #8aa8cc; }
+@property --haze { syntax: "<color>"; inherits: true; initial-value: #cdd3e0; }
+@property --far { syntax: "<color>"; inherits: true; initial-value: #c3cfe4; }
+@property --ridge-line { syntax: "<color>"; inherits: true; initial-value: #6c8db6; }
+@property --shade { syntax: "<color>"; inherits: true; initial-value: #5b7fb052; }
+@property --snow { syntax: "<color>"; inherits: true; initial-value: #fffaf0; }
+@property --hill { syntax: "<color>"; inherits: true; initial-value: #ffeedd; }
+:root {
+  transition: 600ms ease-in-out;
+  transition-property: --color-bg, --color-surface, --color-surface-2, --color-border, --color-fg, --color-muted, --rock, --haze, --far, --ridge-line, --shade, --snow, --hill;
+}
+.backdrop { height: 22rem; }
+.backdrop::before, .backdrop::after { content: ""; position: absolute; inset: 0; transition: opacity 600ms ease-in-out; }
+.backdrop::before { background: linear-gradient(#9ecbf0, #c6def3 80px, #f3e2d6 170px, #ffeedd 215px, #fffaf4 300px, transparent); }
+.backdrop::after { background: linear-gradient(#0a1024, #141c3c 90px, #232349 190px, transparent); opacity: 0; }
+.dark .backdrop::before { opacity: 0; }
+.dark .backdrop::after { opacity: 1; }
+.sky { height: calc(13rem + env(safe-area-inset-top)); }
+.ridge { mask-image: linear-gradient(#000 86%, transparent); }
+.ridge path { transition: d 700ms var(--ease-out-quint); }
+.night { opacity: 0; transition: opacity 600ms ease-in-out; }
+.dark .night { opacity: 1; }
+.orb, .orb-hit { position: absolute; width: 44px; height: 44px; margin-left: -22px; }
+.orb { display: grid; place-items: center; transition: translate 700ms var(--ease-out-quint), opacity 200ms, bottom 700ms var(--ease-out-quint); }
+.orb::before { content: ""; width: 28px; height: 28px; border-radius: 50%; transition: scale 150ms var(--ease-out-quint); }
+.sun::before { background: #ffc04f; box-shadow: 0 0 0 8px #ffdc9a59, 0 0 50px 18px #ffe9c199; }
+.moon::before {
+  background: radial-gradient(circle at 34% 38%, #d9d2de 0 3.5px, transparent 4.5px), radial-gradient(circle at 62% 62%, #ddd6e2 0 4.5px, transparent 5.5px), #f6f0e6;
+  box-shadow: 0 0 0 8px #f6f0e612, 0 0 56px 18px #cfc0ff42;
+}
+.dark .sun, html:not(.dark) .moon { translate: 0 120px; opacity: 0; }
+.sky:has(.orb-hit:hover) .orb::before { scale: 1.08; }
+.sky:has(.orb-hit:active) .orb::before { scale: 0.9; }
+.orb-hit { border-radius: 50%; color: var(--color-muted); }
+.try-me { position: absolute; top: 2px; rotate: -5deg; animation: fade 400ms ease-out 900ms both; }
+@keyframes fade { from { opacity: 0; } }
+
+/* A saved expense settles into the list. */
+.row-in { transition: opacity 300ms, translate 300ms var(--ease-out-quint); }
+@starting-style { .row-in { opacity: 0; translate: 0 -8px; } }
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  :root, *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }

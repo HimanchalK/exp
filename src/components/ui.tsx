@@ -16,7 +16,7 @@ export function Button({ variant = 'secondary', className, ...p }: React.ButtonH
       type="button"
       {...p}
       className={cx(
-        'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium transition select-none',
+        'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium select-none',
         'disabled:pointer-events-none disabled:opacity-50',
         BTN[variant], className,
       )}
@@ -51,7 +51,7 @@ export function Sheet({ open, onClose, title, children, labelledBy }: {
       {open && (
         <div className="flex max-h-[92dvh] flex-col">
           <div className="flex items-center justify-between px-5 pt-4 pb-2">
-            <h2 id={id} className="text-lg font-semibold">{title}</h2>
+            <h2 id={id} className="font-serif text-xl">{title}</h2>
             <button type="button" onClick={onClose} aria-label="Close" className="-mr-2 grid size-11 place-items-center rounded-full hover:bg-surface-2">
               <XIcon className="size-5" aria-hidden />
             </button>
@@ -96,7 +96,7 @@ export const inputCls =
   'focus:border-accent focus:outline-none focus-visible:outline-2 aria-invalid:border-danger';
 
 export function Card({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div {...p} className={cx('rounded-2xl border border-border bg-surface p-4', className)} />;
+  return <div {...p} className={cx('rounded-2xl bg-surface p-4 shadow-hairline', className)} />;
 }
 
 /* ---------- Toasts ---------- */

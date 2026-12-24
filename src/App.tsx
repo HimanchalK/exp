@@ -22,13 +22,16 @@ function Shell() {
   return (
     <div className="flex min-h-dvh">
       <SideNav route={route} onAdd={openAdd} />
-      <main className="mx-auto w-full max-w-2xl px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 md:pb-12">
+      <div className="relative isolate min-w-0 flex-1">
+      <div aria-hidden className="backdrop absolute inset-x-0 top-0 -z-20" />
+      <main className="mx-auto w-full max-w-2xl px-5 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 md:pb-12">
         {route === '/' ? <Home today={today} /> : route === '/history' ? <History /> : <Settings today={today} />}
         <footer className="mt-8 text-center text-xs text-muted">
           Built by{' '}
           <a href="https://himanchalk.com.np" target="_blank" rel="author noopener" className="inline-block py-2 underline">Himanchal Khatiwada</a>
         </footer>
       </main>
+      </div>
       <ConnectionBadge />
       <UpdatePrompt />
       <BottomNav route={route} onAdd={openAdd} />
@@ -43,7 +46,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean
     if (!this.state.failed) return this.props.children;
     return (
       <div role="alert" className="mx-auto max-w-md p-6 pt-16 text-center">
-        <h1 className="text-xl font-semibold">Exp couldn’t open its storage</h1>
+        <h1 className="font-serif text-2xl">Exp couldn’t open its storage</h1>
         <p className="mt-2 text-muted">
           This browser may be blocking local storage (for example in private mode), or storage is full. Your saved
           expenses are not deleted by this message.

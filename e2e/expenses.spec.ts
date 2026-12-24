@@ -150,3 +150,12 @@ test('history totals each Nepali month', async ({ page }) => {
   await day.click();
   await expect(page.locator('#day-2026-11-16')).toBeFocused();
 });
+
+test('tapping the sun turns day to night, and it stays', async ({ page }) => {
+  const html = page.locator('html');
+  await expect(html).not.toHaveClass(/dark/);
+  await page.getByRole('button', { name: 'Switch between day and night' }).click();
+  await expect(html).toHaveClass(/dark/);
+  await page.reload();
+  await expect(html).toHaveClass(/dark/);
+});

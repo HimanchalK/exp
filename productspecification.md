@@ -143,6 +143,10 @@ narrow mobile interface across the full desktop width.
 
 ### Visual direction
 
+> The look follows himanchalk.com.np: paper and navy ink, Fraunces and Geist,
+> and a sky. On Home the month's daily spending draws the mountain skyline
+> (`src/lib/ridge.ts`); the same numbers are always shown as text.
+
 - Minimal, modern personal-finance interface
 - Clear typography and strong visual hierarchy
 - Comfortable spacing and readable amounts

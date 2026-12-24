@@ -83,7 +83,7 @@ export function ExpenseForm({ existing, today, onDone }: { existing?: Expense; t
             enterKeyHint="next"
             autoComplete="off"
             placeholder="0.00"
-            className={cx(inputCls, 'min-h-14 pl-12 text-2xl font-semibold tabular')}
+            className={cx(inputCls, 'min-h-16 pl-13 font-serif text-3xl')}
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('f-title')?.focus(); } }}

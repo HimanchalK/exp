@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BanknoteIcon, SmartphoneIcon } from 'lucide-react';
 import { NepaliCalendar } from '../nepali/nepali-calendar';
 import { formatAD, formatBS, formatTime, fromDate, toBS, toDate, todayISO } from '../lib/date/nepali-date';
@@ -11,6 +11,27 @@ export const METHOD = {
   online: { label: 'Online', hint: 'QR · wallet · card', Icon: SmartphoneIcon },
   offline: { label: 'Offline', hint: 'Cash · in person', Icon: BanknoteIcon },
 } as const;
+
+/** An amount that counts to its new value when it changes. */
+export function RollingNPR({ paisa }: { paisa: number }) {
+  const [shown, setShown] = useState(paisa);
+  const from = useRef(paisa);
+  useEffect(() => {
+    const a = from.current;
+    if (a === paisa) return;
+    const ms = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 600;
+    let t0 = 0;
+    let raf = requestAnimationFrame(function tick(t) {
+      t0 ||= t;
+      const p = ms ? Math.min((t - t0) / ms, 1) : 1;
+      from.current = p === 1 ? paisa : Math.round(a + (paisa - a) * (1 - (1 - p) ** 4));
+      setShown(from.current);
+      if (p < 1) raf = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [paisa]);
+  return formatNPR(shown);
+}
 
 /** Payment method with icon + text (never color alone). */
 export function MethodTag({ method, className }: { method: PaymentMethod; className?: string }) {
@@ -25,7 +46,7 @@ export function MethodTag({ method, className }: { method: PaymentMethod; classN
 
 function ExpenseRow({ e, onOpen }: { e: Expense; onOpen: (id: string) => void }) {
   return (
-    <li>
+    <li className="row-in">
       <button
         type="button"
         onClick={() => onOpen(e.id)}

@@ -35,7 +35,7 @@ export function BottomNav({ route, onAdd }: { route: Route; onAdd: () => void })
         {ITEMS.map((i) => <NavLink key={i.to} {...i} active={route === i.to} />)}
         <div className="grid flex-1 place-items-center">
           <button type="button" onClick={onAdd} aria-label="Add expense"
-            className="grid h-12 w-16 place-items-center rounded-2xl bg-accent text-accent-fg transition active:scale-95">
+            className="grid h-12 w-16 place-items-center rounded-full bg-accent text-accent-fg shadow-md shadow-accent/25">
             <PlusIcon className="size-6" aria-hidden />
           </button>
         </div>
@@ -46,8 +46,8 @@ export function BottomNav({ route, onAdd }: { route: Route; onAdd: () => void })
 
 export function SideNav({ route, onAdd }: { route: Route; onAdd: () => void }) {
   return (
-    <nav aria-label="Main" className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col gap-1 border-r border-border p-4 md:flex">
-      <p className="mb-4 px-3 text-xl font-semibold tracking-tight">Exp</p>
+    <nav aria-label="Main" className="sticky top-0 hidden z-10 h-dvh w-56 shrink-0 bg-bg flex-col gap-1 border-r border-border p-4 md:flex">
+      <p className="mb-4 px-3 font-serif text-2xl">Exp</p>
       <button type="button" onClick={onAdd} className="mb-3 flex min-h-11 items-center gap-2 rounded-xl bg-accent px-3 font-medium text-accent-fg hover:brightness-110">
         <PlusIcon className="size-5" aria-hidden />Add expense
       </button>
