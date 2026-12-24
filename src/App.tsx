@@ -16,7 +16,7 @@ function Shell() {
   const { openAdd } = useSheets();
   useEffect(watchSystemTheme, []);
   useEffect(() => {
-    document.title = route === '/' ? 'Exp' : `${route === '/history' ? 'History' : 'Settings'} · Exp`;
+    document.title = route === '/' ? 'Exp · Nepali expense tracker' : `${route === '/history' ? 'History' : 'Settings'} · Exp`;
   }, [route]);
 
   return (
@@ -26,7 +26,7 @@ function Shell() {
         {route === '/' ? <Home today={today} /> : route === '/history' ? <History /> : <Settings today={today} />}
         <footer className="mt-8 text-center text-xs text-muted">
           Built by{' '}
-          <a href="https://himanchalk.com.np" target="_blank" rel="author noopener noreferrer" className="inline-block py-2 underline">Himanchal Khatiwada</a>
+          <a href="https://himanchalk.com.np" target="_blank" rel="author noopener" className="inline-block py-2 underline">Himanchal Khatiwada</a>
         </footer>
       </main>
       <ConnectionBadge />

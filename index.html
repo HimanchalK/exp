@@ -3,15 +3,46 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="description" content="Exp — your expenses, your device, your control." />
+    <meta name="description" content="Exp is a free, private expense tracker for Nepal. See spending in Nepali (BS) and English dates, offline, with no account. Your data stays on your device." />
     <meta name="author" content="Himanchal Khatiwada" />
     <link rel="author" href="https://himanchalk.com.np" />
     <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0c0a09" media="(prefers-color-scheme: dark)" />
-    <title>Exp</title>
+    <title>Exp · Nepali expense tracker</title>
+    <link rel="canonical" href="%VITE_SITE_URL%/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Exp" />
+    <meta property="og:url" content="%VITE_SITE_URL%/" />
+    <meta property="og:title" content="Exp · Nepali expense tracker" />
+    <meta property="og:description" content="Private spending records in Nepali (BS) and English dates. Works offline, no account." />
+    <meta property="og:image" content="%VITE_SITE_URL%/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Exp, a Nepali expense tracker by Himanchal Khatiwada" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@himanchal_user" />
+    <!-- The @id matches the Person on himanchalk.com.np, so search engines connect the two sites. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Exp",
+        "url": "%VITE_SITE_URL%/",
+        "description": "A free, private expense tracker for Nepal with Nepali (BS) and English dates. Works offline, no account.",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Any",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "NPR" },
+        "author": {
+          "@type": "Person",
+          "@id": "https://himanchalk.com.np/#person",
+          "name": "Himanchal Khatiwada",
+          "url": "https://himanchalk.com.np",
+          "sameAs": ["https://github.com/HimanchalK", "https://x.com/himanchal_user", "https://www.linkedin.com/in/himanchalk"]
+        }
+      }
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
     <script>
       // Apply theme before first paint (no flash).
       try {
@@ -23,7 +54,11 @@
   </head>
   <body>
     <div id="root"></div>
-    <noscript>Exp needs JavaScript to run.</noscript>
+    <noscript>
+      <h1>Exp · Nepali expense tracker</h1>
+      <p>A free, private expense tracker for Nepal with Nepali (BS) and English dates. It works offline and needs no account. Turn on JavaScript to use it.</p>
+      <p>Built by <a href="https://himanchalk.com.np" rel="author">Himanchal Khatiwada</a></p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
