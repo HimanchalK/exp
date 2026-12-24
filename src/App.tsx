@@ -24,6 +24,10 @@ function Shell() {
       <SideNav route={route} onAdd={openAdd} />
       <main className="mx-auto w-full max-w-2xl px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(9rem+env(safe-area-inset-bottom))] md:px-8 md:pb-12">
         {route === '/' ? <Home today={today} /> : route === '/history' ? <History /> : <Settings today={today} />}
+        <footer className="mt-8 text-center text-xs text-muted">
+          Built by{' '}
+          <a href="https://himanchalk.com.np" target="_blank" rel="author noopener noreferrer" className="inline-block py-2 underline">Himanchal Khatiwada</a>
+        </footer>
       </main>
       <ConnectionBadge />
       <UpdatePrompt />
