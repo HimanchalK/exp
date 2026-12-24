@@ -143,9 +143,10 @@ narrow mobile interface across the full desktop width.
 
 ### Visual direction
 
-> The look follows himanchalk.com.np: paper and navy ink, Fraunces and Geist,
-> and a sky. On Home the month's daily spending draws the mountain skyline
-> (`src/lib/ridge.ts`); the same numbers are always shown as text.
+> The app is a khata, the red cloth ledger: paper, ruled margin, numbered
+> entries and a date stamp. On Home the last 7 days fly above it as Dashain
+> kites (`src/components/Changa.tsx`), higher for costlier days; the same
+> numbers are always available as text.
 
 - Minimal, modern personal-finance interface
 - Clear typography and strong visual hierarchy

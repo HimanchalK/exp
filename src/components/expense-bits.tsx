@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BanknoteIcon, SmartphoneIcon } from 'lucide-react';
 import { NepaliCalendar } from '../nepali/nepali-calendar';
-import { formatAD, formatBS, formatTime, fromDate, toBS, toDate, todayISO } from '../lib/date/nepali-date';
+import { formatAD, formatADShort, formatBS, formatTime, fromDate, toBS, toDate, todayISO } from '../lib/date/nepali-date';
 import { formatNPR } from '../lib/money/npr';
 import type { Expense, PaymentMethod } from '../lib/types';
 import { dateError } from '../lib/validation/expense';
@@ -44,9 +44,10 @@ export function MethodTag({ method, className }: { method: PaymentMethod; classN
   );
 }
 
-function ExpenseRow({ e, onOpen }: { e: Expense; onOpen: (id: string) => void }) {
+function ExpenseRow({ e, no, isNew, onOpen }: { e: Expense; no: number; isNew: boolean; onOpen: (id: string) => void }) {
   return (
-    <li className="row-in">
+    <li className={cx('relative', isNew && 'write-in')}>
+      <span aria-hidden className="entry-no top-3.5 font-serif text-sm text-muted">{no}</span>
       <button
         type="button"
         onClick={() => onOpen(e.id)}
@@ -65,8 +66,10 @@ function ExpenseRow({ e, onOpen }: { e: Expense; onOpen: (id: string) => void })
   );
 }
 
-export function ExpenseList({ items, onOpen }: { items: Expense[]; onOpen: (id: string) => void }) {
-  return <ul className="divide-y divide-border">{items.map((e) => <ExpenseRow key={e.id} e={e} onOpen={onOpen} />)}</ul>;
+/** With `live`, entries added after the first render are written in. */
+export function ExpenseList({ items, onOpen, live }: { items: Expense[]; onOpen: (id: string) => void; live?: boolean }) {
+  const [first] = useState(() => new Set(items.map((e) => e.id)));
+  return <ul className="divide-y divide-border">{items.map((e, i) => <ExpenseRow key={e.id} e={e} no={items.length - i} isNew={!!live && !first.has(e.id)} onOpen={onOpen} />)}</ul>;
 }
 
 /** "Mangsir 13, 2083" + "November 29, 2026" */
@@ -75,7 +78,7 @@ export function DualDate({ iso, className, compact }: { iso: string; className?:
   return (
     <span className={className}>
       <span className="font-medium">{bs ?? 'BS date unavailable'}</span>
-      <span className="text-muted">{compact ? ' · ' : <br />}{formatAD(iso)}</span>
+      <span className="text-muted">{compact ? ' · ' : <br />}{compact ? formatADShort(iso, true) : formatAD(iso)}</span>
     </span>
   );
 }

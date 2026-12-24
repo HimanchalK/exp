@@ -16,7 +16,7 @@ export function Patro({ start, end, totals, onPick }: {
         const style = {
           gridColumnStart: i === 0 ? weekday(iso) + 1 : undefined,
           // Square root keeps small days visible next to a rent day; the cap keeps the number readable.
-          background: spent ? `color-mix(in srgb, var(--color-accent) ${Math.round(10 + 35 * Math.sqrt(spent / max))}%, transparent)` : undefined,
+          background: spent ? `color-mix(in srgb, var(--color-seal) ${Math.round(10 + 35 * Math.sqrt(spent / max))}%, transparent)` : undefined,
         };
         const n = toBS(iso)?.day;
         return spent ? (

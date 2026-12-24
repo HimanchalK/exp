@@ -151,11 +151,10 @@ test('history totals each Nepali month', async ({ page }) => {
   await expect(page.locator('#day-2026-11-16')).toBeFocused();
 });
 
-test('tapping the sun turns day to night, and it stays', async ({ page }) => {
-  const html = page.locator('html');
-  await expect(html).not.toHaveClass(/dark/);
-  await page.getByRole('button', { name: 'Switch between day and night' }).click();
-  await expect(html).toHaveClass(/dark/);
-  await page.reload();
-  await expect(html).toHaveClass(/dark/);
+test('each recent day flies a kite that tells its amount', async ({ page }) => {
+  await expect(page.getByText('No kites this week')).toBeVisible();
+  await addExpense(page, '120', 'Tea');
+  const kite = page.getByRole('button', { name: 'Mangsir 13, 2083, Rs. 120.00' });
+  await kite.click({ force: true }); // it never stops swaying
+  await expect(page.getByText('Mangsir 13, 2083 · Rs. 120.00')).toBeVisible();
 });

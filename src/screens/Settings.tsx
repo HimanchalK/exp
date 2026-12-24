@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { DownloadIcon, FileSpreadsheetIcon, Share2Icon, ShieldCheckIcon, UploadIcon } from 'lucide-react';
+import { Khata } from '../components/Khata';
 import { DateField } from '../components/expense-bits';
 import { Button, Card, Segmented, useToast } from '../components/ui';
 import { db, getMeta } from '../lib/db/database';
@@ -29,8 +30,8 @@ function Section({ title, children, icon }: { title: string; children: ReactNode
 export function Settings({ today }: { today: string }) {
   const [theme, setT] = useState<Theme>(getTheme);
   return (
+    <Khata title="Settings">
     <div className="space-y-6">
-      <h1 className="pt-2 font-serif text-4xl">Settings</h1>
 
       <Section title="Appearance">
         <Segmented label="Theme" value={theme} onChange={(t) => { setT(t); setTheme(t); }}
@@ -55,6 +56,7 @@ export function Settings({ today }: { today: string }) {
         </p>
       </Section>
     </div>
+    </Khata>
   );
 }
 

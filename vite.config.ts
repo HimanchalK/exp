@@ -20,8 +20,8 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        theme_color: '#9ecbf0',
-        background_color: '#fffdfa',
+        theme_color: '#8d1a21',
+        background_color: '#fbf3dc',
         shortcuts: [{ name: 'Add expense', url: '/?add', icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }] }],
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

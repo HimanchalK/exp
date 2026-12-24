@@ -22,15 +22,8 @@ function Shell() {
   return (
     <div className="flex min-h-dvh">
       <SideNav route={route} onAdd={openAdd} />
-      <div className="relative isolate min-w-0 flex-1">
-      <div aria-hidden className="backdrop absolute inset-x-0 top-0 -z-20" />
-      <main className="mx-auto w-full max-w-2xl px-5 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 md:pb-12">
+      <div className="cloth flex min-w-0 flex-1 flex-col overflow-x-clip">
         {route === '/' ? <Home today={today} /> : route === '/history' ? <History /> : <Settings today={today} />}
-        <footer className="mt-8 text-center text-xs text-muted">
-          Built by{' '}
-          <a href="https://himanchalk.com.np" target="_blank" rel="author noopener" className="inline-block py-2 underline">Himanchal Khatiwada</a>
-        </footer>
-      </main>
       </div>
       <ConnectionBadge />
       <UpdatePrompt />

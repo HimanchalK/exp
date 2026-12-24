@@ -2,6 +2,7 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ChevronDownIcon, SearchIcon, SlidersHorizontalIcon, XIcon } from 'lucide-react';
 import { useSheets } from '../components/ExpenseSheets';
+import { Khata } from '../components/Khata';
 import { Patro } from '../components/Patro';
 import { DateField, DualDate, ExpenseList } from '../components/expense-bits';
 import { Button, Card, cx, inputCls, Segmented } from '../components/ui';
@@ -56,8 +57,8 @@ export function History() {
   const set = <K extends keyof Filters>(k: K, v: Filters[K]) => setF((x) => ({ ...x, [k]: v }));
 
   return (
+    <Khata title="History" ruled>
     <div className="space-y-4">
-      <h1 className="pt-2 font-serif text-4xl">History</h1>
 
       <div className="flex gap-2">
         <div className="relative flex-1">
@@ -142,5 +143,6 @@ export function History() {
         </>
       )}
     </div>
+    </Khata>
   );
 }

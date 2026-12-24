@@ -6,7 +6,7 @@
     <meta name="description" content="Exp is a free, private expense tracker for Nepal. See spending in Nepali (BS) and English dates, offline, with no account. Your data stays on your device." />
     <meta name="author" content="Himanchal Khatiwada" />
     <link rel="author" href="https://himanchalk.com.np" />
-    <meta name="theme-color" content="#9ecbf0" />
+    <meta name="theme-color" content="#8d1a21" />
     <title>Exp · Nepali expense tracker</title>
     <link rel="canonical" href="%VITE_SITE_URL%/" />
     <meta property="og:type" content="website" />
@@ -48,7 +48,7 @@
         var t = localStorage.getItem('exp-theme');
         var dark = t === 'dark' || ((!t || t === 'system') && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.classList.toggle('dark', dark);
-        if (dark) document.querySelector('meta[name=theme-color]').content = '#0a1024';
+        if (dark) document.querySelector('meta[name=theme-color]').content = '#54131a';
       } catch (e) {}
     </script>
   </head>
