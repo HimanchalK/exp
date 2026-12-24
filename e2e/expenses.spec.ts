@@ -44,6 +44,7 @@ test('Nepali date picker shows the AD date; past dates allowed', async ({ page }
   await expect(d).toBeVisible();
   await expect(d.getByText('Baishakh 1, 2083')).toBeVisible();
   await expect(d.getByText('April 14, 2026')).toBeVisible();
+  expect(await d.getByText('Baishakh 1, 2083').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true); // not cut off
   await d.getByLabel('Amount').fill('50');
   await d.getByLabel('Title').fill('New year sweets');
   await d.getByRole('button', { name: 'Save expense' }).click();
