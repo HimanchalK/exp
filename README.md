@@ -32,5 +32,7 @@ pnpm build        # outputs dist/ (static files + service worker)
 pnpm preview      # serve dist/ locally to test the PWA
 ```
 
+Live at https://hkexpense.netlify.app (also written in `public/robots.txt` and `public/sitemap.xml`).
+
 Hosting: Netlify, configured in `netlify.toml`. It passes the site's own address into the build
 (`VITE_SITE_URL`) for the canonical link and share preview; `.env` holds the local default.

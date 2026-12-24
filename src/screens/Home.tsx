@@ -9,6 +9,7 @@ import { ExpenseList, METHOD, MethodTag, RollingNPR } from '../components/expens
 import { Button, cx } from '../components/ui';
 import { addDays, bsMonthRange, formatADRange, toBS } from '../lib/date/nepali-date';
 import { BS_MONTHS } from '../nepali/nepali-date';
+import { db } from '../lib/db/database';
 import { expensesBetween } from '../lib/db/expenses';
 import { formatNPR, sumPaisa } from '../lib/money/npr';
 import type { Expense } from '../lib/types';
@@ -36,6 +37,7 @@ export function Home({ today }: { today: string }) {
   const weekStart = addDays(today, -6); // the kites may reach back into last month
   const from = weekStart < start ? weekStart : start;
   const xs = useLiveQuery(() => expensesBetween(from, end), [from, end]);
+  const isNew = useLiveQuery(() => db.expenses.count()) === 0;
   const todayXs = xs?.filter((x) => x.date === today);
   const t = split(todayXs ?? []);
   const m = split(xs?.filter((x) => x.date >= start) ?? []);
@@ -84,7 +86,9 @@ export function Home({ today }: { today: string }) {
               <ReceiptIcon className="size-8 text-muted" aria-hidden />
               <div>
                 <p className="font-medium">Nothing recorded today</p>
-                <p className="text-sm text-muted">Add an expense in a few seconds.</p>
+                <p className="text-sm text-muted">{isNew
+                  ? 'Exp is a free, private expense tracker for Nepal. It uses Nepali dates, works offline and needs no account.'
+                  : 'Add an expense in a few seconds.'}</p>
               </div>
               <Button variant="primary" onClick={openAdd}><PlusIcon className="size-4" aria-hidden />Add expense</Button>
             </div>

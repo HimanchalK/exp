@@ -158,3 +158,14 @@ test('each recent day flies a kite that tells its amount', async ({ page }) => {
   await kite.click({ force: true }); // it never stops swaying
   await expect(page.getByText('Mangsir 13, 2083 · Rs. 120.00')).toBeVisible();
 });
+
+test('the hosting badge never covers the bottom bar', async ({ page }) => {
+  await page.evaluate(() => {
+    const f = Object.assign(document.createElement('iframe'), { id: 'nl-badge-frame' });
+    f.style.cssText = 'position:fixed;bottom:0;right:0;width:194px;height:64px;border:0;z-index:2147483645';
+    document.body.append(f);
+  });
+  const badgeTop = page.viewportSize()!.height - 64 + 12; // the frame has 12px of empty space above the badge
+  const add = (await page.getByRole('button', { name: 'Add expense' }).last().boundingBox())!;
+  expect(add.y + add.height).toBeLessThanOrEqual(badgeTop);
+});

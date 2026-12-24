@@ -30,7 +30,7 @@ function NavLink({ to, label, Icon, active, vertical }: (typeof ITEMS)[number] &
 
 export function BottomNav({ route, onAdd }: { route: Route; onAdd: () => void }) {
   return (
-    <nav aria-label="Main" className="on-cover cloth fixed inset-x-0 bottom-0 z-30 border-t border-dashed border-border pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] md:hidden">
+    <nav aria-label="Main" className="on-cover cloth fixed inset-x-0 bottom-0 z-30 border-t border-dashed border-border pt-1 pb-[calc(0.25rem+var(--badge)+env(safe-area-inset-bottom))] md:hidden">
       <div className="mx-auto flex max-w-lg items-center px-2">
         {ITEMS.map((i) => <NavLink key={i.to} {...i} active={route === i.to} />)}
         <div className="grid flex-1 place-items-center">

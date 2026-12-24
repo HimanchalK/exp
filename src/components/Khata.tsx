@@ -13,7 +13,7 @@ export function Khata({ title, cover, ruled, children }: { title?: string; cover
       )}
       <div className="page relative ml-2.5 flex flex-1 rounded-tl-xl bg-bg">
         <div className={cx(
-          'relative mx-auto w-full max-w-2xl pt-5 pr-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-12',
+          'relative mx-auto w-full max-w-2xl pt-5 pr-4 pb-[calc(6rem+var(--badge)+env(safe-area-inset-bottom))] md:pb-[calc(3rem+var(--badge))]',
           ruled ? 'ruled pl-12' : 'pl-5',
         )}>
           {children}

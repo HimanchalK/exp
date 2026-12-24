@@ -31,7 +31,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
-        globIgnores: ['og.png'], // only for link previews
+        globIgnores: ['og.png', '404.html'], // only for link previews
         navigateFallback: '/index.html', // every route (/, /history, /settings) works offline
         cleanupOutdatedCaches: true,
       },

@@ -115,7 +115,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastCtx.Provider value={push}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2 px-4 sm:bottom-6" aria-live="polite">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+var(--badge)+env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2 px-4 md:bottom-[calc(1.5rem+var(--badge))]" aria-live="polite">
         {toasts.map((t) => (
           <div key={t.id} role={t.kind === 'error' ? 'alert' : 'status'}
             className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-xl bg-fg px-4 py-3 text-sm text-bg shadow-lg">

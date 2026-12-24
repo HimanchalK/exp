@@ -31,7 +31,9 @@
   --color-muted-foreground: #6b5844;
 }
 
-:root { --cover: #8d1a21; }
+:root { --cover: #8d1a21; --badge: 0px; }
+/* Netlify's free plan pins its badge to the bottom right; keep the + button and Settings clear of it. */
+:root:has(#nl-badge-frame) { --badge: 3.5rem; }
 
 .dark {
   --shadow-hairline: 0 2px 3px -1px #ffffff1a, 0 1px 0 0 #ffffff05, 0 0 0 1px #ffffff14;

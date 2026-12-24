@@ -2,9 +2,14 @@
   command = "VITE_SITE_URL=$URL pnpm build"
   publish = "dist"
 
-# Opening /history or /settings directly must load the app
+# Opening these directly must load the app. Anything else is a real 404, so list new screens here.
 [[redirects]]
-  from = "/*"
+  from = "/history"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/settings"
   to = "/index.html"
   status = 200
 
