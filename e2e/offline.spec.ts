@@ -38,5 +38,13 @@ test('works offline after first load: reload, navigate, add, edit, export', asyn
   await page.reload();
   await nav(page, 'Home');
   await expect(page.getByRole('button', { name: /Offline add/ })).toBeVisible();
+
+  // Home-screen shortcut opens the form offline, once
+  await page.goto('/?add');
+  await expect(page.getByRole('dialog', { name: 'Add expense' })).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Add expense' })).toBeHidden();
   await context.setOffline(false);
 });

@@ -40,7 +40,7 @@ test('JSON backup, then merge and replace restore', async ({ page }) => {
   await safety;
   await expect(page.getByText('Restored 2 expenses')).toBeVisible();
   await nav(page, 'Home');
-  await expect(page.getByText('2 expenses')).toBeVisible();
+  await expect(page.getByText('2 expenses', { exact: true })).toBeVisible();
 });
 
 test('invalid backup is rejected without changes', async ({ page }) => {

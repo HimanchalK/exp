@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyFilters, EMPTY_FILTERS } from '../../src/lib/search';
+import { applyFilters, EMPTY_FILTERS, suggestExpenses } from '../../src/lib/search';
 import type { Expense } from '../../src/lib/types';
 import { validateExpenseInput } from '../../src/lib/validation/expense';
 
@@ -41,4 +41,19 @@ describe('applyFilters', () => {
     expect(applyFilters(xs, { ...EMPTY_FILTERS, method: 'online' }).map((x) => x.id)).toEqual(['2']);
   });
   it('empty filters return everything', () => expect(applyFilters(xs, EMPTY_FILTERS)).toHaveLength(3));
+});
+
+describe('suggestExpenses', () => {
+  const recent = [
+    mk('9', 'Bus', '2026-11-29', 'online'),
+    mk('8', 'chiya ', '2026-11-28', 'offline'),
+    mk('7', 'Chiya', '2026-11-27', 'online'),
+  ];
+  const ids = (typed: string, max?: number) => suggestExpenses(recent, typed, max).map((x) => x.id);
+  it('ranks by use, one per title, latest expense wins', () => expect(ids('')).toEqual(['8', '9']));
+  it('narrows as you type and hides an exact match', () => {
+    expect(ids('CHI')).toEqual(['8']);
+    expect(ids('Chiya')).toEqual([]);
+  });
+  it('respects the limit', () => expect(ids('', 1)).toEqual(['8']));
 });

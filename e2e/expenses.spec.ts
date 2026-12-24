@@ -108,3 +108,36 @@ test('payment label never reused for connectivity', async ({ page, context }) =>
   await expect(page.getByRole('status').filter({ hasText: 'No connection' })).toBeVisible();
   await context.setOffline(false);
 });
+
+test('suggestions repeat an expense, but never replace a typed amount', async ({ page }) => {
+  await addExpense(page, '30', 'Chiya', 'Online');
+  await addExpense(page, '250', 'Lunch', 'Offline');
+  await page.getByRole('button', { name: 'Add expense' }).first().click();
+  const d = page.getByRole('dialog', { name: 'Add expense' });
+  await d.getByRole('button', { name: /^Chiya/ }).click();
+  await expect(d.getByLabel('Amount')).toHaveValue('30.00');
+  await expect(d.getByRole('radio', { name: /^Online/ })).toBeChecked();
+  // Changing your mind replaces the suggested amount
+  await d.getByLabel('Title').fill('');
+  await d.getByRole('button', { name: /^Lunch/ }).click();
+  await expect(d.getByLabel('Amount')).toHaveValue('250.00');
+  await d.getByLabel('Amount').fill('45');
+  await d.getByLabel('Title').fill('chi');
+  await d.getByRole('button', { name: /^Chiya/ }).click();
+  await expect(d.getByLabel('Amount')).toHaveValue('45');
+  await d.getByRole('button', { name: 'Save expense' }).click();
+  await expect(page.getByTestId('today-total')).toHaveText('Rs. 325.00');
+});
+
+test('history totals each Nepali month', async ({ page }) => {
+  await addExpense(page, '100', 'Now');
+  await page.getByRole('button', { name: 'Add expense' }).first().click();
+  const d = page.getByRole('dialog', { name: 'Add expense' });
+  await d.getByLabel('Amount').fill('40');
+  await d.getByLabel('Title').fill('Earlier');
+  await d.getByLabel('Date').fill('2026-11-16'); // last day of Kartik
+  await d.getByRole('button', { name: 'Save expense' }).click();
+  await nav(page, 'History');
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Mangsir 2083', 'Kartik 2083']);
+  await expect(page.getByTestId('history-month-total')).toHaveText(['Rs. 100.00', 'Rs. 40.00']);
+});

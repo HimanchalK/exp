@@ -21,13 +21,13 @@ export function MethodTag({ method, className }: { method: PaymentMethod; classN
   );
 }
 
-export function ExpenseRow({ e, onOpen }: { e: Expense; onOpen: (id: string) => void }) {
+function ExpenseRow({ e, onOpen }: { e: Expense; onOpen: (id: string) => void }) {
   return (
     <li>
       <button
         type="button"
         onClick={() => onOpen(e.id)}
-        className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-surface-2 active:bg-surface-2"
+        className="flex w-full items-center gap-3 py-3 text-left transition hover:bg-surface-2 active:bg-surface-2"
       >
         <div className="min-w-0 flex-1">
           <p className="truncate font-medium">{e.title}</p>
@@ -40,6 +40,10 @@ export function ExpenseRow({ e, onOpen }: { e: Expense; onOpen: (id: string) => 
       </button>
     </li>
   );
+}
+
+export function ExpenseList({ items, onOpen }: { items: Expense[]; onOpen: (id: string) => void }) {
+  return <ul className="divide-y divide-border">{items.map((e) => <ExpenseRow key={e.id} e={e} onOpen={onOpen} />)}</ul>;
 }
 
 /** "Mangsir 13, 2083" + "November 29, 2026" */
@@ -76,7 +80,7 @@ export function DateField({ id, label, value, onChange, error, min, max, optiona
         aria-describedby={`${id}-bs ${id}-err`}
       />
       <p id={`${id}-bs`} className="mt-1.5 text-sm text-muted" aria-live="polite">
-        {bs ? <>Nepali date: <span className="font-medium text-fg">{bs}</span></> : value ? null : optional ? 'Any date' : ''}
+        {bs ? <><span className="sr-only">Nepali date: </span><span className="font-medium text-fg">{bs}</span></> : value ? null : optional ? 'Any date' : ''}
       </p>
       <FieldError id={`${id}-err`} msg={msg} />
     </div>

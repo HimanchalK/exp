@@ -54,3 +54,7 @@ export async function expensesBetween(start: string, end: string): Promise<Expen
 export async function allExpenses(): Promise<Expense[]> {
   return (await db.expenses.toArray()).sort(compareExpenses);
 }
+
+export async function recentExpenses(limit = 200): Promise<Expense[]> {
+  return (await db.expenses.orderBy('date').reverse().limit(limit).toArray()).sort(compareExpenses);
+}

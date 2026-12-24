@@ -22,6 +22,7 @@ export default defineConfig({
         orientation: 'portrait',
         theme_color: '#047857',
         background_color: '#fafaf9',
+        shortcuts: [{ name: 'Add expense', url: '/?add', icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }] }],
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

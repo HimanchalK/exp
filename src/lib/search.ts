@@ -16,3 +16,16 @@ export function applyFilters(xs: Expense[], f: Filters): Expense[] {
       (!q || normalizeText(e.title).includes(q)),
   );
 }
+
+/** Most used titles first, each as its latest expense. Expects `xs` newest first. */
+export function suggestExpenses(xs: Expense[], typed: string, max = 5): Expense[] {
+  const q = normalizeText(typed);
+  const byTitle = new Map<string, { latest: Expense; n: number }>();
+  for (const e of xs) {
+    const k = normalizeText(e.title);
+    const hit = byTitle.get(k);
+    if (hit) hit.n++;
+    else if (k !== q && k.includes(q)) byTitle.set(k, { latest: e, n: 1 });
+  }
+  return [...byTitle.values()].sort((a, b) => b.n - a.n).slice(0, max).map((x) => x.latest);
+}

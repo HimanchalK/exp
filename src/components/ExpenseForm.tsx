@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { nowTime } from '../lib/date/nepali-date';
-import { addExpense, updateExpense } from '../lib/db/expenses';
+import { addExpense, recentExpenses, updateExpense } from '../lib/db/expenses';
 import { friendlyError } from '../lib/errors';
-import { paisaToPlain, parseAmount } from '../lib/money/npr';
+import { formatNPR, paisaToPlain, parseAmount } from '../lib/money/npr';
 import { getLastMethod, setLastMethod } from '../lib/prefs';
+import { suggestExpenses } from '../lib/search';
 import type { Expense, PaymentMethod } from '../lib/types';
 import { MAX_TITLE, validateExpenseInput, type FieldErrors } from '../lib/validation/expense';
 import { DateField, METHOD } from './expense-bits';
@@ -21,6 +23,21 @@ export function ExpenseForm({ existing, today, onDone }: { existing?: Expense; t
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
   const busy = useRef(false);
+  const recent = useLiveQuery(() => (existing ? [] : recentExpenses()), [existing]);
+  const suggestions = suggestExpenses(recent ?? [], title);
+  const [filled, setFilled] = useState(''); // amount set by a suggestion, so another one may replace it
+  const canFill = !amount.trim() || amount === filled;
+
+  function applySuggestion(e: Expense) {
+    setTitle(e.title);
+    setMethod(e.paymentMethod);
+    if (canFill) {
+      const plain = paisaToPlain(e.amountPaisa);
+      setAmount(plain);
+      setFilled(plain);
+    }
+    setErrors({});
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -92,6 +109,17 @@ export function ExpenseForm({ existing, today, onDone }: { existing?: Expense; t
           aria-describedby="f-title-err"
         />
         <FieldError id="f-title-err" msg={errors.title} />
+        {suggestions.length > 0 && (
+          <div role="group" aria-label="Suggestions" className="-mx-5 mt-2 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none]">
+            {suggestions.map((e) => (
+              <button key={e.id} type="button" onClick={() => applySuggestion(e)}
+                className="flex min-h-11 max-w-60 shrink-0 items-center gap-1.5 rounded-full bg-surface-2 px-4 text-sm transition active:brightness-95">
+                <span className="truncate">{e.title}</span>
+                {canFill && <span className="shrink-0 text-muted tabular">{formatNPR(e.amountPaisa)}</span>}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <fieldset>

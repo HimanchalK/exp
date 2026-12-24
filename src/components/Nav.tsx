@@ -28,11 +28,17 @@ function NavLink({ to, label, Icon, active, vertical }: (typeof ITEMS)[number] &
   );
 }
 
-export function BottomNav({ route }: { route: Route }) {
+export function BottomNav({ route, onAdd }: { route: Route; onAdd: () => void }) {
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg/90 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-      <div className="mx-auto flex max-w-lg px-2">
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg/90 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+      <div className="mx-auto flex max-w-lg items-center px-2">
         {ITEMS.map((i) => <NavLink key={i.to} {...i} active={route === i.to} />)}
+        <div className="grid flex-1 place-items-center">
+          <button type="button" onClick={onAdd} aria-label="Add expense"
+            className="grid h-12 w-16 place-items-center rounded-2xl bg-accent text-accent-fg transition active:scale-95">
+            <PlusIcon className="size-6" aria-hidden />
+          </button>
+        </div>
       </div>
     </nav>
   );
@@ -47,19 +53,6 @@ export function SideNav({ route, onAdd }: { route: Route; onAdd: () => void }) {
       </button>
       {ITEMS.map((i) => <NavLink key={i.to} {...i} active={route === i.to} vertical />)}
     </nav>
-  );
-}
-
-export function AddFab({ onAdd }: { onAdd: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onAdd}
-      aria-label="Add expense"
-      className="fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 grid size-14 place-items-center rounded-2xl bg-accent text-accent-fg shadow-lg shadow-black/20 transition active:scale-95 md:hidden"
-    >
-      <PlusIcon className="size-6" aria-hidden />
-    </button>
   );
 }
 

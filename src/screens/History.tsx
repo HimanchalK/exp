@@ -2,8 +2,9 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { SearchIcon, SlidersHorizontalIcon, XIcon } from 'lucide-react';
 import { useSheets } from '../components/ExpenseSheets';
-import { DateField, DualDate, ExpenseRow } from '../components/expense-bits';
+import { DateField, DualDate, ExpenseList } from '../components/expense-bits';
 import { Button, Card, cx, inputCls, Segmented } from '../components/ui';
+import { bsMonthRange } from '../lib/date/nepali-date';
 import { allExpenses } from '../lib/db/expenses';
 import { formatNPR, sumPaisa } from '../lib/money/npr';
 import { applyFilters, EMPTY_FILTERS, type Filters } from '../lib/search';
@@ -18,17 +19,23 @@ export function History() {
   const rangeErr = f.start && f.end && f.end < f.start ? 'End date can’t be before start date.' : undefined;
   const active = f.start || f.end || f.method !== 'all';
 
-  const groups = useMemo(() => {
+  const months = useMemo(() => {
     if (!all || rangeErr) return [];
-    const out: { date: string; items: Expense[] }[] = [];
+    const months: { label: string; total: number; days: { date: string; items: Expense[] }[] }[] = [];
     for (const e of applyFilters(all, { ...f, q })) {
-      const g = out[out.length - 1];
-      if (g?.date === e.date) g.items.push(e);
-      else out.push({ date: e.date, items: [e] });
+      let m = months[months.length - 1];
+      let d = m?.days[m.days.length - 1];
+      if (d?.date !== e.date) {
+        const label = bsMonthRange(e.date)?.label ?? 'BS date unavailable';
+        if (m?.label !== label) months.push((m = { label, total: 0, days: [] }));
+        m.days.push((d = { date: e.date, items: [] }));
+      }
+      d.items.push(e);
+      m.total += e.amountPaisa;
     }
-    return out;
+    return months;
   }, [all, f, q, rangeErr]);
-  const count = groups.reduce((n, g) => n + g.items.length, 0);
+  const count = months.reduce((n, m) => n + m.days.reduce((k, d) => k + d.items.length, 0), 0);
   const set = <K extends keyof Filters>(k: K, v: Filters[K]) => setF((x) => ({ ...x, [k]: v }));
 
   return (
@@ -90,16 +97,22 @@ export function History() {
         </Card>
       ) : (
         <>
-          <p className="px-1 text-sm text-muted" aria-live="polite">{count} {count === 1 ? 'expense' : 'expenses'} · {formatNPR(groups.reduce((s, g) => s + sumPaisa(g.items), 0))}</p>
-          {groups.map((g) => (
-            <section key={g.date} aria-label={g.date}>
-              <div className="mb-1 flex items-baseline justify-between gap-2 px-1 text-sm">
-                <h2><DualDate iso={g.date} compact /></h2>
-                <span className="shrink-0 text-muted tabular">{formatNPR(sumPaisa(g.items))}</span>
+          <p className="text-sm text-muted" aria-live="polite">{count} {count === 1 ? 'expense' : 'expenses'} · {formatNPR(months.reduce((s, m) => s + m.total, 0))}</p>
+          {months.map((m) => (
+            <section key={m.label} aria-label={m.label} className="space-y-4">
+              <div className="flex items-baseline justify-between gap-2 border-b border-border pt-3 pb-2">
+                <h2 className="text-lg font-semibold">{m.label}</h2>
+                <span className="shrink-0 text-lg font-semibold tabular" data-testid="history-month-total">{formatNPR(m.total)}</span>
               </div>
-              <Card className="p-1">
-                <ul className="divide-y divide-border">{g.items.map((e) => <ExpenseRow key={e.id} e={e} onOpen={openView} />)}</ul>
-              </Card>
+              {m.days.map((d) => (
+                <section key={d.date} aria-label={d.date}>
+                  <div className="flex items-baseline justify-between gap-2 text-sm">
+                    <h3><DualDate iso={d.date} compact /></h3>
+                    <span className="shrink-0 text-muted tabular">{formatNPR(sumPaisa(d.items))}</span>
+                  </div>
+                  <ExpenseList items={d.items} onOpen={openView} />
+                </section>
+              ))}
             </section>
           ))}
         </>

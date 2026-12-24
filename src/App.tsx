@@ -1,6 +1,6 @@
 import { Component, useEffect, type ReactNode } from 'react';
 import { ExpenseSheetsProvider, useSheets } from './components/ExpenseSheets';
-import { AddFab, BottomNav, ConnectionBadge, SideNav } from './components/Nav';
+import { BottomNav, ConnectionBadge, SideNav } from './components/Nav';
 import { UpdatePrompt } from './components/PwaPrompts';
 import { ToastProvider } from './components/ui';
 import { useRoute } from './lib/route';
@@ -22,7 +22,7 @@ function Shell() {
   return (
     <div className="flex min-h-dvh">
       <SideNav route={route} onAdd={openAdd} />
-      <main className="mx-auto w-full max-w-2xl px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(9rem+env(safe-area-inset-bottom))] md:px-8 md:pb-12">
+      <main className="mx-auto w-full max-w-2xl px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 md:pb-12">
         {route === '/' ? <Home today={today} /> : route === '/history' ? <History /> : <Settings today={today} />}
         <footer className="mt-8 text-center text-xs text-muted">
           Built by{' '}
@@ -31,8 +31,7 @@ function Shell() {
       </main>
       <ConnectionBadge />
       <UpdatePrompt />
-      <AddFab onAdd={openAdd} />
-      <BottomNav route={route} />
+      <BottomNav route={route} onAdd={openAdd} />
     </div>
   );
 }

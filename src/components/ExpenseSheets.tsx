@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { PencilIcon, Trash2Icon } from 'lucide-react';
 import { db } from '../lib/db/database';
@@ -18,7 +18,9 @@ const Ctx = createContext<Api>({ openAdd: () => {}, openView: () => {}, isFormOp
 export const useSheets = () => useContext(Ctx);
 
 export function ExpenseSheetsProvider({ children }: { children: ReactNode }) {
-  const [s, setS] = useState<State>({ mode: 'closed' });
+  const [s, setS] = useState<State>(() => ({ mode: location.search === '?add' ? 'add' : 'closed' }));
+  // Launched from the home-screen shortcut: drop the flag so a reload doesn't reopen the sheet.
+  useEffect(() => { if (location.search === '?add') history.replaceState(null, '', location.pathname); }, []);
   const today = useToday();
   const toast = useToast();
   const close = () => setS({ mode: 'closed' });
