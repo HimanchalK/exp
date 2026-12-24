@@ -39,3 +39,5 @@ describe('formatting & sums', () => {
     expect(paisaToPlain(sumPaisa(xs))).toBe('1000.00');
   });
 });
+
+it('reads Nepali digits', () => expect(parseAmount('१,२५०.५')).toEqual({ ok: true, paisa: 125050 }));

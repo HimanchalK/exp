@@ -6,9 +6,9 @@ const AMOUNT_RE = /^(\d*)(?:\.(\d*))?$/;
 
 export type AmountResult = { ok: true; paisa: number } | { ok: false; error: string };
 
-/** Parse user text like "125.5" into paisa (12550) without floating point. */
+/** Parse user text like "125.5" or "१२५.५" into paisa (12550) without floating point. */
 export function parseAmount(text: string): AmountResult {
-  const s = text.trim().replace(/,/g, '');
+  const s = text.trim().replace(/,/g, '').replace(/[०-९]/g, (d) => String('०१२३४५६७८९'.indexOf(d)));
   if (!s) return { ok: false, error: 'Enter an amount.' };
   const m = AMOUNT_RE.exec(s);
   if (!m || (!m[1] && !m[2])) return { ok: false, error: 'Enter a valid number.' };

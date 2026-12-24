@@ -140,4 +140,10 @@ test('history totals each Nepali month', async ({ page }) => {
   await nav(page, 'History');
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Mangsir 2083', 'Kartik 2083']);
   await expect(page.getByTestId('history-month-total')).toHaveText(['Rs. 100.00', 'Rs. 40.00']);
+  // The older month's patro starts closed; picking a day moves to that day
+  const day = page.getByRole('button', { name: 'Kartik 30, 2083, Rs. 40.00' });
+  await expect(day).toBeHidden();
+  await page.getByRole('heading', { name: 'Kartik 2083' }).click();
+  await day.click();
+  await expect(page.locator('#day-2026-11-16')).toBeFocused();
 });

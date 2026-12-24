@@ -44,6 +44,13 @@ export function addDays(iso: string, days: number): string {
   return toISO(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate());
 }
 
+/** 0 = Sunday. */
+export function weekday(iso: string): number {
+  const p = parseISO(iso);
+  if (!p) throw new Error('Invalid date');
+  return new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay();
+}
+
 const partsFmt = new Intl.DateTimeFormat('en-CA', {
   timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit',
   hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',

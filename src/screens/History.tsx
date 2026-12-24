@@ -1,41 +1,58 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { SearchIcon, SlidersHorizontalIcon, XIcon } from 'lucide-react';
+import { ChevronDownIcon, SearchIcon, SlidersHorizontalIcon, XIcon } from 'lucide-react';
 import { useSheets } from '../components/ExpenseSheets';
+import { Patro } from '../components/Patro';
 import { DateField, DualDate, ExpenseList } from '../components/expense-bits';
 import { Button, Card, cx, inputCls, Segmented } from '../components/ui';
 import { bsMonthRange } from '../lib/date/nepali-date';
 import { allExpenses } from '../lib/db/expenses';
-import { formatNPR, sumPaisa } from '../lib/money/npr';
+import { formatNPR } from '../lib/money/npr';
 import { applyFilters, EMPTY_FILTERS, type Filters } from '../lib/search';
 import type { Expense } from '../lib/types';
+
+const PAGE = 100;
+
+function goToDay(iso: string) {
+  const el = document.getElementById(`day-${iso}`);
+  el?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  el?.focus({ preventScroll: true });
+}
 
 export function History() {
   const { openView, openAdd } = useSheets();
   const all = useLiveQuery(allExpenses);
   const [f, setF] = useState<Filters>(EMPTY_FILTERS);
   const [showFilters, setShowFilters] = useState(false);
+  const [limit, setLimit] = useState(PAGE);
   const q = useDeferredValue(f.q);
   const rangeErr = f.start && f.end && f.end < f.start ? 'End date can’t be before start date.' : undefined;
   const active = f.start || f.end || f.method !== 'all';
 
   const months = useMemo(() => {
     if (!all || rangeErr) return [];
-    const months: { label: string; total: number; days: { date: string; items: Expense[] }[] }[] = [];
+    const months: { label: string; start: string; end: string; total: number; count: number; totals: Map<string, number>; days: { date: string; items: Expense[] }[] }[] = [];
     for (const e of applyFilters(all, { ...f, q })) {
       let m = months[months.length - 1];
       let d = m?.days[m.days.length - 1];
       if (d?.date !== e.date) {
-        const label = bsMonthRange(e.date)?.label ?? 'BS date unavailable';
-        if (m?.label !== label) months.push((m = { label, total: 0, days: [] }));
+        if (!m || e.date < m.start) {
+          const range = bsMonthRange(e.date) ?? { label: 'BS date unavailable', start: e.date, end: e.date };
+          months.push((m = { ...range, total: 0, count: 0, totals: new Map(), days: [] }));
+        }
         m.days.push((d = { date: e.date, items: [] }));
       }
       d.items.push(e);
       m.total += e.amountPaisa;
+      m.count++;
+      m.totals.set(e.date, (m.totals.get(e.date) ?? 0) + e.amountPaisa);
     }
     return months;
   }, [all, f, q, rangeErr]);
-  const count = months.reduce((n, m) => n + m.days.reduce((k, d) => k + d.items.length, 0), 0);
+  const count = months.reduce((n, m) => n + m.count, 0);
+  // Draw whole months until the page is full; drawing every row freezes phones after a few thousand expenses.
+  let rows = 0;
+  const visible = months.filter((m) => { const show = rows < limit; rows += m.count; return show; });
   const set = <K extends keyof Filters>(k: K, v: Filters[K]) => setF((x) => ({ ...x, [k]: v }));
 
   return (
@@ -98,23 +115,30 @@ export function History() {
       ) : (
         <>
           <p className="text-sm text-muted" aria-live="polite">{count} {count === 1 ? 'expense' : 'expenses'} · {formatNPR(months.reduce((s, m) => s + m.total, 0))}</p>
-          {months.map((m) => (
-            <section key={m.label} aria-label={m.label} className="space-y-4">
-              <div className="flex items-baseline justify-between gap-2 border-b border-border pt-3 pb-2">
-                <h2 className="text-lg font-semibold">{m.label}</h2>
-                <span className="shrink-0 text-lg font-semibold tabular" data-testid="history-month-total">{formatNPR(m.total)}</span>
-              </div>
+          {visible.map((m, i) => (
+            <section key={m.start} aria-label={m.label} className="space-y-4">
+              <details open={i === 0} className="group">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 border-b border-border text-lg font-semibold [&::-webkit-details-marker]:hidden">
+                  <h2>{m.label}</h2>
+                  <ChevronDownIcon className="size-4 text-muted transition group-open:rotate-180" aria-hidden />
+                  <span className="ml-auto shrink-0 tabular" data-testid="history-month-total">{formatNPR(m.total)}</span>
+                </summary>
+                <Patro start={m.start} end={m.end} totals={m.totals} onPick={goToDay} />
+              </details>
               {m.days.map((d) => (
-                <section key={d.date} aria-label={d.date}>
+                <section key={d.date} id={`day-${d.date}`} tabIndex={-1} aria-label={d.date} className="scroll-mt-4">
                   <div className="flex items-baseline justify-between gap-2 text-sm">
                     <h3><DualDate iso={d.date} compact /></h3>
-                    <span className="shrink-0 text-muted tabular">{formatNPR(sumPaisa(d.items))}</span>
+                    <span className="shrink-0 text-muted tabular">{formatNPR(m.totals.get(d.date)!)}</span>
                   </div>
                   <ExpenseList items={d.items} onOpen={openView} />
                 </section>
               ))}
             </section>
           ))}
+          {visible.length < months.length && (
+            <Button className="w-full" onClick={() => setLimit(visible.reduce((n, m) => n + m.count, 0) + PAGE)}>Show older months</Button>
+          )}
         </>
       )}
     </div>

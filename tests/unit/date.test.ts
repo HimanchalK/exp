@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { weekday } from '../../src/lib/date/nepali-date';
 import {
   addDays, bsMonthRange, formatAD, formatADRange, formatBS, formatTime, isValidISODate,
   msUntilMidnight, nowTime, nowTimestamp, toBS, todayISO,
@@ -95,4 +96,9 @@ describe('Asia/Kathmandu today', () => {
     expect(formatTime('13:15')).toBe('1:15 PM');
     expect(formatTime(undefined)).toBe('');
   });
+});
+
+it('weekday starts at Sunday', () => {
+  expect(weekday('2026-11-29')).toBe(0);
+  expect(weekday('2026-11-17')).toBe(2);
 });
