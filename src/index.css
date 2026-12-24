@@ -13,6 +13,14 @@
   --color-accent: #047857;
   --color-accent-fg: #ffffff;
   --color-danger: #b91c1c;
+  --color-saturday: oklch(0.55 0.21 20);
+  /* Names the calendar in src/nepali expects */
+  --color-primary: var(--color-accent);
+  --color-ring: var(--color-accent);
+  --color-popover: var(--color-surface);
+  --color-popover-foreground: var(--color-fg);
+  --color-accent-foreground: var(--color-fg);
+  --color-muted-foreground: #57534e;
 }
 
 .dark {
@@ -25,6 +33,8 @@
   --color-accent: #34d399;
   --color-accent-fg: #052e1f;
   --color-danger: #f87171;
+  --color-saturday: oklch(0.74 0.15 18);
+  --color-muted-foreground: #a8a29e;
 }
 
 html { color-scheme: light; -webkit-tap-highlight-color: transparent; }
@@ -41,6 +51,15 @@ dialog.sheet {
 dialog.sheet::backdrop { background: rgb(0 0 0 / 0.45); }
 dialog.sheet[open] { animation: sheet-in 180ms ease-out; }
 @keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } }
+
+/* The calendar uses accent and muted as background tints, not as our green and gray text. */
+.calendar-pop {
+  --color-accent: var(--color-surface-2);
+  --color-muted: var(--color-surface-2);
+  @apply bg-surface text-fg m-auto overflow-hidden rounded-2xl border border-border p-0 shadow-xl;
+}
+.calendar-pop * { border-color: var(--color-border); }
+.calendar-pop::backdrop { background: rgb(0 0 0 / 0.3); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }

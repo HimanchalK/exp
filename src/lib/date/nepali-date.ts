@@ -1,4 +1,4 @@
-import NepaliDate from 'nepali-date-converter';
+import { BS_MONTHS, convertADToBS, convertBSToAD, getDaysInBSMonth, type BSDate } from '../../nepali/nepali-date';
 
 /**
  * Date helpers. All calendar dates are plain `YYYY-MM-DD` strings (AD).
@@ -7,18 +7,14 @@ import NepaliDate from 'nepali-date-converter';
 
 export const TZ = 'Asia/Kathmandu';
 
-export const BS_MONTHS = [
-  'Baisakh', 'Jestha', 'Asar', 'Shrawan', 'Bhadra', 'Aswin',
-  'Kartik', 'Mangsir', 'Poush', 'Magh', 'Falgun', 'Chaitra',
-] as const;
 const AD_MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
 ] as const;
 
-/** Supported by nepali-date-converter: BS 2000-01-01 .. 2090-12-30. */
-export const MIN_AD = '1943-04-14';
-export const MAX_AD = '2034-04-13';
+/** First and last day of the table in src/nepali/nepali-date-data.ts: BS 1975 to 2100. */
+export const MIN_AD = '1918-04-13';
+export const MAX_AD = '2044-04-12';
 
 const ISO_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -88,30 +84,24 @@ export function nowTimestamp(now = new Date()): string {
   return `${o.year}-${o.month}-${o.day}T${o.hour}:${o.minute}:${o.second}.${ms}+05:45`;
 }
 
-export interface BSDate { year: number; month: number; day: number } // month 0-11
+/** `YYYY-MM-DD` -> a Date whose local fields are that day (noon, so DST can't shift it). */
+export function toDate(iso: string): Date | undefined {
+  const p = parseISO(iso);
+  return p ? new Date(p.y, p.m - 1, p.d, 12) : undefined;
+}
+
+/** Local calendar day of a Date -> `YYYY-MM-DD`. */
+export const fromDate = (d: Date) => toISO(d.getFullYear(), d.getMonth() + 1, d.getDate());
 
 /** AD -> BS. Returns null if invalid or outside the supported range. */
 export function toBS(iso: string): BSDate | null {
-  const p = parseISO(iso);
-  if (!p || iso < MIN_AD || iso > MAX_AD) return null;
-  try {
-    // Local-noon Date: the library reads local calendar fields.
-    const bs = new NepaliDate(new Date(p.y, p.m - 1, p.d, 12)).getBS();
-    return { year: bs.year, month: bs.month, day: bs.date };
-  } catch {
-    return null;
-  }
-}
-
-/** BS -> AD (month 0-11). */
-export function fromBS(year: number, month: number, day: number): string {
-  const ad = new NepaliDate(year, month, day).getAD();
-  return toISO(ad.year, ad.month + 1, ad.date);
+  const d = toDate(iso);
+  return d ? convertADToBS(d) : null;
 }
 
 export function formatBS(iso: string): string | null {
   const bs = toBS(iso);
-  return bs ? `${BS_MONTHS[bs.month]} ${bs.day}, ${bs.year}` : null;
+  return bs ? `${BS_MONTHS.en[bs.month]} ${bs.day}, ${bs.year}` : null;
 }
 
 export function formatAD(iso: string): string {
@@ -130,11 +120,9 @@ export function formatADShort(iso: string, withYear = false): string {
 export function bsMonthRange(iso: string): { label: string; start: string; end: string } | null {
   const bs = toBS(iso);
   if (!bs) return null;
-  const start = fromBS(bs.year, bs.month, 1);
-  const nextY = bs.month === 11 ? bs.year + 1 : bs.year;
-  const nextM = (bs.month + 1) % 12;
-  const end = nextY > 2090 ? MAX_AD : addDays(fromBS(nextY, nextM, 1), -1);
-  return { label: `${BS_MONTHS[bs.month]} ${bs.year}`, start, end };
+  const start = fromDate(convertBSToAD({ ...bs, day: 1 })!);
+  const end = addDays(start, getDaysInBSMonth(bs.year, bs.month)! - 1);
+  return { label: `${BS_MONTHS.en[bs.month]} ${bs.year}`, start, end };
 }
 
 /** "Nov 17 – Dec 15, 2026" */

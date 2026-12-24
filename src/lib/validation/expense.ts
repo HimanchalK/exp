@@ -11,7 +11,7 @@ const TS_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 export function dateError(date: string): string | undefined {
   if (!date) return 'Choose a date.';
   if (!isValidISODate(date)) return 'That date does not exist.';
-  if (date < MIN_AD || date > MAX_AD) return 'Nepali dates are only supported from 1943 to April 2034.';
+  if (date < MIN_AD || date > MAX_AD) return 'Nepali dates are only supported from April 1918 to April 2044.';
 }
 
 export function validateExpenseInput(x: ExpenseInput): FieldErrors {

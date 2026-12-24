@@ -10,7 +10,7 @@ export function Patro({ start, end, totals, onPick }: {
   const days = Array.from({ length: daysBetween(start, end) + 1 }, (_, i) => addDays(start, i));
   return (
     <div className="grid grid-cols-7 gap-1 pt-3 text-center text-sm tabular">
-      {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => <span key={d} className="pb-1 text-xs text-muted" aria-hidden>{d}</span>)}
+      {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => <span key={d} className={`pb-1 text-xs ${d === 'Sat' ? 'text-saturday' : 'text-muted'}`} aria-hidden>{d}</span>)}
       {days.map((iso, i) => {
         const spent = totals.get(iso);
         const style = {

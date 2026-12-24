@@ -156,7 +156,7 @@ export function ExpenseForm({ existing, today, onDone }: { existing?: Expense; t
         <DateField id="f-date" label="Date" value={date} onChange={setDate} error={errors.date} />
         <div>
           <label htmlFor="f-time" className="mb-1.5 block text-sm font-medium">Time <span className="font-normal text-muted">(optional)</span></label>
-          <input id="f-time" type="time" className={cx(inputCls, 'w-32')} value={time} onChange={(e) => setTime(e.target.value)}
+          <input id="f-time" type="time" className={cx(inputCls, 'w-36!')} value={time} onChange={(e) => setTime(e.target.value)}
             aria-invalid={!!errors.time} aria-describedby="f-time-err" />
           {time && <button type="button" className="mt-1.5 text-sm text-muted underline underline-offset-2" onClick={() => setTime('')}>Clear time</button>}
           <FieldError id="f-time-err" msg={errors.time} />

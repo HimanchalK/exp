@@ -1,5 +1,7 @@
+import { useRef, useState } from 'react';
 import { BanknoteIcon, SmartphoneIcon } from 'lucide-react';
-import { formatAD, formatBS, formatTime, MAX_AD, MIN_AD } from '../lib/date/nepali-date';
+import { NepaliCalendar } from '../nepali/nepali-calendar';
+import { formatAD, formatBS, formatTime, fromDate, toBS, toDate, todayISO } from '../lib/date/nepali-date';
 import { formatNPR } from '../lib/money/npr';
 import type { Expense, PaymentMethod } from '../lib/types';
 import { dateError } from '../lib/validation/expense';
@@ -57,32 +59,53 @@ export function DualDate({ iso, className, compact }: { iso: string; className?:
   );
 }
 
-/** Native AD date picker with live BS preview underneath. */
+/** Nepali calendar in a native popover, which (unlike a portal) still works inside our modal sheets. */
 export function DateField({ id, label, value, onChange, error, min, max, optional }: {
   id: string; label: string; value: string; onChange: (v: string) => void; error?: string;
   min?: string; max?: string; optional?: boolean;
 }) {
-  const rangeErr = value ? dateError(value) : undefined;
-  const bs = value && !rangeErr ? formatBS(value) : null;
-  const msg = error ?? rangeErr;
+  const pop = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const date = toDate(value);
+  const msg = error ?? (value ? dateError(value) : undefined);
+  const pick = (d?: Date) => { onChange(d ? fromDate(d) : ''); pop.current?.hidePopover(); };
   return (
-    <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium">{label}{optional && <span className="text-muted font-normal"> (optional)</span>}</label>
-      <input
+    <div className="min-w-0">
+      <label id={`${id}-label`} htmlFor={id} className="mb-1.5 block text-sm font-medium">{label}{optional && <span className="text-muted font-normal"> (optional)</span>}</label>
+      <button
         id={id}
-        type="date"
-        className={inputCls}
-        value={value}
-        min={min ?? MIN_AD}
-        max={max ?? MAX_AD}
-        onChange={(e) => onChange(e.target.value)}
-        aria-invalid={!!msg}
-        aria-describedby={`${id}-bs ${id}-err`}
-      />
-      <p id={`${id}-bs`} className="mt-1.5 text-sm text-muted" aria-live="polite">
-        {bs ? <><span className="sr-only">Nepali date: </span><span className="font-medium text-fg">{bs}</span></> : value ? null : optional ? 'Any date' : ''}
-      </p>
+        type="button"
+        popoverTarget={`${id}-cal`}
+        aria-haspopup="dialog"
+        aria-labelledby={`${id}-label ${id}`}
+        aria-describedby={`${id}-ad ${id}-err`}
+        className={cx(inputCls, 'flex items-center gap-2.5 text-left', msg && 'border-danger')}
+      >
+        <span aria-hidden className="flex size-6 shrink-0 flex-col overflow-hidden rounded border border-muted/50 text-xs leading-none font-semibold">
+          <span className="h-1 bg-saturday" />
+          <span className="grid flex-1 place-items-center">{toBS(value)?.day}</span>
+        </span>
+        <span className={cx('truncate', !value && 'text-muted')}>{value ? formatBS(value) ?? 'BS date unavailable' : 'Any date'}</span>
+      </button>
+      {value && <p id={`${id}-ad`} className="mt-1.5 text-sm text-muted" aria-live="polite">{formatAD(value)}</p>}
       <FieldError id={`${id}-err`} msg={msg} />
+      <div ref={pop} id={`${id}-cal`} popover="auto" role="dialog" aria-labelledby={`${id}-label`} className="calendar-pop"
+        onBeforeToggle={(e) => setOpen(e.newState === 'open')}>
+        {open && (
+          <NepaliCalendar
+            mode="single"
+            required
+            autoFocus
+            captionLayout="dropdown"
+            today={toDate(todayISO())}
+            defaultMonth={date}
+            selected={date}
+            onSelect={pick}
+            disabled={[...(min ? [{ before: toDate(min)! }] : []), ...(max ? [{ after: toDate(max)! }] : [])]}
+          />
+        )}
+        {open && optional && value && <button type="button" className="min-h-11 w-full border-t border-border text-sm font-medium" onClick={() => pick()}>Clear date</button>}
+      </div>
     </div>
   );
 }

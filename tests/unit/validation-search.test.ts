@@ -13,7 +13,7 @@ describe('validateExpenseInput', () => {
     expect(validateExpenseInput({ ...base, amountPaisa: 1.5 }).amount).toBeTruthy();
     expect(validateExpenseInput({ ...base, paymentMethod: 'cash' as never }).paymentMethod).toBeTruthy();
     expect(validateExpenseInput({ ...base, date: '2026-02-30' }).date).toBeTruthy();
-    expect(validateExpenseInput({ ...base, date: '2040-01-01' }).date).toBeTruthy();
+    expect(validateExpenseInput({ ...base, date: '2050-01-01' }).date).toBeTruthy();
     expect(validateExpenseInput({ ...base, time: '24:00' }).time).toBeTruthy();
   });
   it('allows Devanagari titles', () => expect(validateExpenseInput({ ...base, title: 'चिया' })).toEqual({}));

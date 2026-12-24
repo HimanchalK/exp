@@ -46,9 +46,6 @@ Do not build the following in the initial release:
 - AI financial advice
 - Recurring transactions
 - Complex charts or analytics
-- Entering dates in Bikram Sambat (BS). Dates are entered with an AD
-  calendar and the BS equivalent is shown as a live preview (see
-  section 4).
 
 Do not add features merely because they are common in other finance
 apps. Keep the product focused on manually recording and reviewing
@@ -198,6 +195,10 @@ supports the required date range. Do not implement conversion by
 guessing month lengths or using a fixed number of days per Nepali month.
 
 ### Date entry (decided)
+
+> **Superseded:** dates are now picked in BS with the owner's Nepali date
+> picker (`src/nepali/`), with the AD date shown beneath. The rules below
+> are the original MVP decision.
 
 - The user selects a date from a **calendar picker** (AD). A native
   `<input type="date">` or a shadcn/ui calendar are both acceptable;

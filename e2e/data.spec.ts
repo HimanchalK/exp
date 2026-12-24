@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { addExpense, nav } from './helpers';
+import { addExpense, nav, pickDate } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-29T07:30:00Z'));
@@ -66,8 +66,8 @@ test('CSV export with BOM, escaping and formula neutralization', async ({ page }
   expect(text).toContain('"Rent, ""flat"""');
   expect(text).toContain(",'=1+1,5.00,Online,");
   expect(text).toContain('1250.00');
-  await page.getByLabel(/^From/).fill('2026-11-30');
-  await page.getByLabel(/^To\b/).fill('2026-12-01');
+  await pickDate(page, /^From/, 2083, 8, 14);
+  await pickDate(page, /^To\b/, 2083, 8, 15);
   await expect(page.getByTestId('csv-count')).toHaveText('No expenses match this range.');
   await expect(page.getByRole('button', { name: 'Export CSV' })).toBeDisabled();
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { weekday } from '../../src/lib/date/nepali-date';
+import { fromDate, toDate, weekday } from '../../src/lib/date/nepali-date';
 import {
   addDays, bsMonthRange, formatAD, formatADRange, formatBS, formatTime, isValidISODate,
   msUntilMidnight, nowTime, nowTimestamp, toBS, todayISO,
@@ -7,13 +7,13 @@ import {
 
 // Anchors from published calendars / news reports.
 const ANCHORS: [string, string][] = [
-  ['2024-04-13', 'Baisakh 1, 2081'],
-  ['2025-04-14', 'Baisakh 1, 2082'],
-  ['2026-04-14', 'Baisakh 1, 2083'],
+  ['2024-04-13', 'Baishakh 1, 2081'],
+  ['2025-04-14', 'Baishakh 1, 2082'],
+  ['2026-04-14', 'Baishakh 1, 2083'],
   ['2026-11-17', 'Mangsir 1, 2083'],
   ['2026-11-29', 'Mangsir 13, 2083'],
   ['2026-12-16', 'Poush 1, 2083'],
-  ['2027-04-14', 'Baisakh 1, 2084'],
+  ['2027-04-14', 'Baishakh 1, 2084'],
 ];
 
 describe('AD -> BS', () => {
@@ -27,16 +27,16 @@ describe('AD -> BS', () => {
   });
 
   it('out of range returns null, not a wrong date', () => {
-    expect(toBS('1943-04-13')).toBeNull();
-    expect(toBS('2034-04-14')).toBeNull();
-    expect(formatBS('1943-04-14')).toBe('Baisakh 1, 2000');
-    expect(formatBS('2034-04-13')).toBe('Chaitra 30, 2090');
+    expect(toBS('1918-04-12')).toBeNull();
+    expect(toBS('2044-04-13')).toBeNull();
+    expect(formatBS('1918-04-13')).toBe('Baishakh 1, 1975');
+    expect(formatBS('2044-04-12')).toBe('Chaitra 30, 2100');
   });
 
-  it('does not depend on the process timezone', () => {
-    // Library reads local fields; we construct at local noon, so any TZ works.
-    expect(formatBS('2026-11-29')).toBe('Mangsir 13, 2083');
+  it('month range reaches the last supported month', () => {
+    expect(bsMonthRange('2044-04-12')).toMatchObject({ label: 'Chaitra 2100', end: '2044-04-12' });
   });
+  it('Date round-trip keeps the day', () => expect(fromDate(toDate('2026-11-29')!)).toBe('2026-11-29'));
 });
 
 describe('BS month range', () => {

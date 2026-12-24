@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { addExpense, nav } from './helpers';
+import { addExpense, nav, pickDate } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-29T07:30:00Z')); // 13:15 in Kathmandu
@@ -36,19 +36,21 @@ test('validation errors are shown next to fields', async ({ page }) => {
   await expect(d.getByLabel('Amount')).toBeFocused();
 });
 
-test('live BS preview follows the date picker; past dates allowed', async ({ page }) => {
+test('Nepali date picker shows the AD date; past dates allowed', async ({ page }) => {
   await page.getByRole('button', { name: 'Add expense' }).first().click();
   const d = page.getByRole('dialog', { name: 'Add expense' });
   await expect(d.getByText('Mangsir 13, 2083')).toBeVisible();
-  await d.getByLabel('Date').fill('2026-04-14');
-  await expect(d.getByText('Baisakh 1, 2083')).toBeVisible();
+  await pickDate(d, /^Date/, 2083, 1, 1);
+  await expect(d).toBeVisible();
+  await expect(d.getByText('Baishakh 1, 2083')).toBeVisible();
+  await expect(d.getByText('April 14, 2026')).toBeVisible();
   await d.getByLabel('Amount').fill('50');
   await d.getByLabel('Title').fill('New year sweets');
   await d.getByRole('button', { name: 'Save expense' }).click();
   await expect(d).toBeHidden();
   await expect(page.getByText('Nothing recorded today')).toBeVisible(); // not today
   await nav(page, 'History');
-  await expect(page.getByText('Baisakh 1, 2083')).toBeVisible();
+  await expect(page.getByText('Baishakh 1, 2083')).toBeVisible();
 });
 
 test('view, edit, delete with confirmation', async ({ page }) => {
@@ -94,8 +96,8 @@ test('history search (Devanagari, case) and filters', async ({ page }) => {
   await page.getByRole('button', { name: /Filters/ }).click();
   await page.getByRole('radiogroup', { name: 'Payment method filter' }).getByRole('radio', { name: 'Online' }).click();
   await expect(page.getByRole('button', { name: /Momo/ })).toBeHidden();
-  await page.getByLabel(/^From/).fill('2026-11-30');
-  await page.getByLabel(/^To\b/).fill('2026-11-29');
+  await pickDate(page, /^To\b/, 2083, 8, 13);
+  await pickDate(page, /^From/, 2083, 8, 14);
   await expect(page.getByText('End date can’t be before start date.')).toBeVisible();
   await page.getByRole('button', { name: 'Reset filters' }).click();
   await expect(page.getByRole('button', { name: /Momo/ })).toBeVisible();
@@ -135,7 +137,7 @@ test('history totals each Nepali month', async ({ page }) => {
   const d = page.getByRole('dialog', { name: 'Add expense' });
   await d.getByLabel('Amount').fill('40');
   await d.getByLabel('Title').fill('Earlier');
-  await d.getByLabel('Date').fill('2026-11-16'); // last day of Kartik
+  await pickDate(d, /^Date/, 2083, 7, 30); // last day of Kartik
   await d.getByRole('button', { name: 'Save expense' }).click();
   await nav(page, 'History');
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Mangsir 2083', 'Kartik 2083']);

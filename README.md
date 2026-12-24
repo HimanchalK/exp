@@ -11,6 +11,11 @@ pnpm install
 pnpm dev          # http://localhost:5173 (service worker is off in dev)
 ```
 
+## Nepali dates
+
+`src/nepali/` is copied from [Nepali-date-picker](https://github.com/HimanchalK/Nepali-date-picker)
+(commit `8d1467f`). Only the import lines differ, so to update, copy the files again and redo those.
+
 ## Check
 
 ```bash
